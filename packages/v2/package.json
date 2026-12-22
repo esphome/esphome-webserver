@@ -17,8 +17,8 @@
     "@rollup/plugin-replace": "^6.1.0",
     "@types/node": "^26.6.12",
     "rollup-plugin-strip-banner": "^3.1.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vite-plugin-package-version": "^1.1.0",
     "vite-plugin-singlefile": "^2.3.4"
   }
