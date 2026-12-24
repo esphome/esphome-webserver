@@ -48,6 +48,8 @@ interface entityConfig {
   temperature_unit?: number;
   modes?: number[];
   mode?: number;
+  fan_modes?: string[];
+  fan_mode?: string;
   speed_count?: number;
   speed_level?: number;
   speed: string;
@@ -521,9 +523,11 @@ class ActionRenderer {
     action: string,
     opt: string,
     options: string[] | number[],
-    val: string | number | undefined
+    val: string | number | undefined,
+    label?: string
   ) {
     return html`<select
+      aria-label="${ifDefined(label)}"
       @change="${(e: Event) => {
         const val = (<HTMLTextAreaElement>e.target)?.value;
         this.actioner?.restAction(
@@ -707,7 +711,23 @@ class ActionRenderer {
     return html`
       <div class="climate-row">
         <label>Mode:&nbsp;</label>
-        ${this._select(entity, "set", "mode", entity.modes, value)}
+        ${this._select(entity, "set", "mode", entity.modes, value, "Mode")}
+      </div>`;
+  }
+
+  private _fanModeSelect(entity: entityConfig) {
+    if (!entity.fan_modes?.length) return nothing;
+    return html`
+      <div class="climate-row">
+        <label>Fan:&nbsp;</label>
+        ${this._select(
+          entity,
+          "set",
+          "fan_mode",
+          entity.fan_modes,
+          entity.fan_mode ?? "",
+          "Fan mode"
+        )}
       </div>`;
   }
 
@@ -922,6 +942,7 @@ class ActionRenderer {
         ${this._currentTemperature(this.entity)}
         ${this._targetTemperature(this.entity)}
         ${this._modeSelect(this.entity, this.entity.mode ?? "")}
+        ${this._fanModeSelect(this.entity)}
       </div>
     `;
   }
