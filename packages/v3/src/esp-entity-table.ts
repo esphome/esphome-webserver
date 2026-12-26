@@ -22,6 +22,7 @@ interface entityConfig {
   state: string;
   detail: string;
   value: string;
+  position?: number;
   name: string;
   device?: string;  // Device name for hierarchical URLs (sub-devices only)
   entity_category?: number;
@@ -863,11 +864,14 @@ class ActionRenderer {
 
   render_cover() {
     if (!this.entity) return;
-    return this._stateButtons(this.entity, [
-      ["↑", "open", "OPEN"],
-      ["☐", "stop"],
-      ["↓", "close", "CLOSED"],
-    ]);
+    const assumed = this.entity.assumed_state === true;
+    const position = this.entity.position ?? Number(this.entity.value);
+    const hasPosition = Number.isFinite(position);
+    return html`
+      ${this._actionButton(this.entity, "↑", "open", !assumed && hasPosition && position >= 0.999)}
+      ${this._actionButton(this.entity, "☐", "stop")}
+      ${this._actionButton(this.entity, "↓", "close", !assumed && hasPosition && position <= 0.001)}
+    `;
   }
 
   render_button() {
