@@ -481,6 +481,7 @@ class ActionRenderer {
     return html`<button
       class="${isCurrentState ? 'abuttonIsState' : 'abutton'}"
       ?disabled=${disabled}
+      aria-current=${isCurrentState}
       @click=${() => this.actioner?.restAction(entity, a)}
     >
       ${label}
