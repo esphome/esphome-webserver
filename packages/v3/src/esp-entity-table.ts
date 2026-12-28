@@ -469,12 +469,18 @@ class ActionRenderer {
     return this[method]();
   }
 
-  private _actionButton(entity: entityConfig, label: string, action: string, isCurrentState: boolean = false) {
+  private _actionButton(
+    entity: entityConfig,
+    label: string,
+    action: string,
+    isCurrentState: boolean = false,
+    disabled: boolean = isCurrentState
+  ) {
     if (!entity) return;
     let a = action || label.toLowerCase();
     return html`<button
       class="${isCurrentState ? 'abuttonIsState' : 'abutton'}"
-      ?disabled=${isCurrentState}
+      ?disabled=${disabled}
       @click=${() => this.actioner?.restAction(entity, a)}
     >
       ${label}
@@ -779,11 +785,13 @@ class ActionRenderer {
     `;
   }
 
+  // With assumed_state the reported state is highlighted, but it may not reflect
+  // reality, so both buttons stay pressable.
   render_switch() {
     if (!this.entity) return;
     if (this.entity.assumed_state)
-      return html`${this._actionButton(this.entity, "❌", "turn_off")}
-      ${this._actionButton(this.entity, "✔️", "turn_on")}`;
+      return html`${this._actionButton(this.entity, "❌", "turn_off", this.entity.state === stateOff, false)}
+      ${this._actionButton(this.entity, "✔️", "turn_on", this.entity.state === stateOn, false)}`;
     else return this._switch(this.entity);
   }
 

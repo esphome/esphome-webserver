@@ -28,7 +28,8 @@ export default css`
     transition-duration: 1s;
   }
 
-  .abuttonIsState {
+  .abuttonIsState,
+  .abuttonIsState:hover {
     background-color: #28a745;
     color: white;
     border: none;
