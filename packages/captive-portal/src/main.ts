@@ -25,8 +25,9 @@ function lock(show: number) {
 function html(h: string[]) {
   return h.join("");
 }
-fetch("/config.json").then(function (response) {
-  response.json().then(function (config: Config) {
+// Until there are networks: the first scan can still be running, and it can interrupt the connection to the device
+function load() {
+  fetch("/config.json").then((response) => response.json()).then((config: Config) => {
     document.title = config.name;
     (document.getElementById("mac") as HTMLElement).innerText = "MAC Address: " + config.mac;
     (document.getElementById("h1") as HTMLElement).innerText = "WiFi Networks: " + config.name;
@@ -45,5 +46,7 @@ fetch("/config.json").then(function (response) {
       net.appendChild(div);
     });
     (document.querySelector("link[rel~='icon']") as HTMLLinkElement).href = `data:image/svg+xml,${wifi(-65)}`;
-  });
-});
+    return config.aps[1];
+  }).catch(() => {}).then((found) => found || setTimeout(load, 3000));
+}
+load();
