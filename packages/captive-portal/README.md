@@ -5,7 +5,7 @@ Source code to build esphome captive portal. Output is `captive_index.h` file to
 
 The captive portal HTML/CSS/JS is **always compiled into ESPHome binaries** when the `captive_portal:` component is enabled. This means the entire portal interface is stored in the device's flash memory. **Minimizing the flash footprint is critical** as ESP devices have limited flash space, and every byte saved here allows more room for user code and other components.
 
-Current size: **1,471 bytes** (gzipped)
+Current size: **1,500 bytes** (gzipped)
 
 ###  Features
 
