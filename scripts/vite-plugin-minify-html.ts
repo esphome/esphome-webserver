@@ -21,15 +21,13 @@ export default function minifyHtml(options: Options = {}): Plugin {
     generateBundle: {
       order: "post",
       async handler(_options, bundle) {
-        const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f));
         for (const chunk of Object.values(bundle)) {
           if (chunk.type !== "asset" || !chunk.fileName.endsWith(".html")) {
             continue;
           }
           const html = String(chunk.source);
-          const missing = files.find((f) => html.includes(`/${f}"`));
-          if (missing) {
-            this.error(`${missing} is not inlined in ${chunk.fileName}`);
+          if (/<script[^>]* src=|<link[^>]* rel="?stylesheet/i.test(html)) {
+            this.error(`${chunk.fileName} still loads a script or stylesheet`);
           }
           chunk.source = await minify(html, {
             collapseBooleanAttributes: true,
