@@ -15,23 +15,26 @@ export default function compress(filter: RegExp): Plugin {
     name: "esphome:compress",
     enforce: "post",
     apply: "build",
-    generateBundle(_options, bundle) {
-      for (const [fileName, chunk] of Object.entries(bundle)) {
-        if (!filter.test(fileName)) continue;
-        const content = Buffer.from(
-          chunk.type === "asset" ? chunk.source : chunk.code
-        );
-        this.emitFile({
-          type: "asset",
-          fileName: `${fileName}.gz`,
-          source: gzipSync(content),
-        });
-        this.emitFile({
-          type: "asset",
-          fileName: `${fileName}.br`,
-          source: brotliCompressSync(content),
-        });
-      }
+    generateBundle: {
+      order: "post", // after the pages are inlined and minified
+      handler(_options, bundle) {
+        for (const [fileName, chunk] of Object.entries(bundle)) {
+          if (!filter.test(fileName)) continue;
+          const content = Buffer.from(
+            chunk.type === "asset" ? chunk.source : chunk.code
+          );
+          this.emitFile({
+            type: "asset",
+            fileName: `${fileName}.gz`,
+            source: gzipSync(content),
+          });
+          this.emitFile({
+            type: "asset",
+            fileName: `${fileName}.br`,
+            source: brotliCompressSync(content),
+          });
+        }
+      },
     },
   };
 }
