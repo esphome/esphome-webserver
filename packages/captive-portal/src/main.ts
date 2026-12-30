@@ -25,7 +25,7 @@ function lock(show: number) {
 function html(h: string[]) {
   return h.join("");
 }
-// Until there are networks: the first scan can still be running, and it can interrupt the connection to the device
+// Ask again until there are networks: the first scan may still be running, and a scan can break this request
 function load() {
   fetch("/config.json").then((response) => response.json()).then((config: Config) => {
     document.title = config.name;
@@ -34,19 +34,19 @@ function load() {
     let net = document.getElementById("net") as HTMLElement;
     let ssid = document.getElementById("ssid") as HTMLInputElement;
     let psk = document.getElementById("psk") as HTMLInputElement;
-    config.aps.slice(1).forEach(function (ap) {
+    config.aps.slice(1).forEach((ap) => {
       let div = document.createElement("div");
       div.className = "network";
       div.innerHTML = `<a href="#" class="network-left">${wifi(ap.rssi)}<span class="network-ssid"></span></a>${lock(ap.lock)}`;
       (div.querySelector(".network-ssid") as HTMLElement).textContent = ap.ssid;
-      div.onclick = function () {
+      div.onclick = () => {
         ssid.value = ap.ssid;
         psk.focus();
       };
       net.appendChild(div);
     });
     (document.querySelector("link[rel~='icon']") as HTMLLinkElement).href = `data:image/svg+xml,${wifi(-65)}`;
-    return config.aps[1];
-  }).catch(() => {}).then((found) => found || setTimeout(load, 3000));
+    config.aps[1].ssid; // throws when there are no networks yet
+  }).catch(() => setTimeout(load, 3000));
 }
 load();
