@@ -9,34 +9,42 @@ import type { Plugin } from "vite";
  *
  * Order matters: this must run after vite-plugin-singlefile, because
  * removeAttributeQuotes rewrites `src="www.js"` to `src=www.js`, which the
- * singlefile inliner no longer matches. Getting that wrong silently drops all
- * the JavaScript from the page instead of failing the build.
+ * singlefile inliner no longer matches. singlefile runs with order "post", so
+ * this needs it too; the check below fails the build if a script or stylesheet
+ * is still not in the page.
  */
 export default function minifyHtml(options: Options = {}): Plugin {
   return {
     name: "esphome:minify-html",
     enforce: "post",
     apply: "build",
-    async generateBundle(_options, bundle) {
-      for (const chunk of Object.values(bundle)) {
-        if (chunk.type !== "asset" || !chunk.fileName.endsWith(".html")) {
-          continue;
+    generateBundle: {
+      order: "post",
+      async handler(_options, bundle) {
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type !== "asset" || !chunk.fileName.endsWith(".html")) {
+            continue;
+          }
+          const html = String(chunk.source);
+          if (/<script[^>]* src=|<link[^>]* rel="?stylesheet/i.test(html)) {
+            this.error(`${chunk.fileName} still loads a script or stylesheet`);
+          }
+          chunk.source = await minify(html, {
+            collapseBooleanAttributes: true,
+            collapseWhitespace: true,
+            keepClosingSlash: true,
+            minifyCSS: true,
+            minifyURLs: true,
+            removeAttributeQuotes: true,
+            removeComments: true,
+            removeDefaultTypeAttributes: true,
+            removeEmptyAttributes: true,
+            removeRedundantAttributes: true,
+            useShortDoctype: true,
+            ...options,
+          });
         }
-        chunk.source = await minify(String(chunk.source), {
-          collapseBooleanAttributes: true,
-          collapseWhitespace: true,
-          keepClosingSlash: true,
-          minifyCSS: true,
-          minifyURLs: true,
-          removeAttributeQuotes: true,
-          removeComments: true,
-          removeDefaultTypeAttributes: true,
-          removeEmptyAttributes: true,
-          removeRedundantAttributes: true,
-          useShortDoctype: true,
-          ...options,
-        });
-      }
+      },
     },
   };
 }
