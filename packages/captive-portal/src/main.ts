@@ -25,25 +25,28 @@ function lock(show: number) {
 function html(h: string[]) {
   return h.join("");
 }
-fetch("/config.json").then(function (response) {
-  response.json().then(function (config: Config) {
+// Ask again until there are networks: the first scan may still be running, and a scan can break this request
+function load() {
+  fetch("/config.json").then((response) => response.json()).then((config: Config) => {
     document.title = config.name;
     (document.getElementById("mac") as HTMLElement).innerText = "MAC Address: " + config.mac;
     (document.getElementById("h1") as HTMLElement).innerText = "WiFi Networks: " + config.name;
     let net = document.getElementById("net") as HTMLElement;
     let ssid = document.getElementById("ssid") as HTMLInputElement;
     let psk = document.getElementById("psk") as HTMLInputElement;
-    config.aps.slice(1).forEach(function (ap) {
+    config.aps.slice(1).forEach((ap) => {
       let div = document.createElement("div");
       div.className = "network";
       div.innerHTML = `<a href="#" class="network-left">${wifi(ap.rssi)}<span class="network-ssid"></span></a>${lock(ap.lock)}`;
       (div.querySelector(".network-ssid") as HTMLElement).textContent = ap.ssid;
-      div.onclick = function () {
+      div.onclick = () => {
         ssid.value = ap.ssid;
         psk.focus();
       };
       net.appendChild(div);
     });
     (document.querySelector("link[rel~='icon']") as HTMLLinkElement).href = `data:image/svg+xml,${wifi(-65)}`;
-  });
-});
+    config.aps[1].ssid; // throws when there are no networks yet
+  }).catch(() => setTimeout(load, 3000));
+}
+load();
